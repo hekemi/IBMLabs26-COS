@@ -1,8 +1,6 @@
-# Лабораторная работа № 1, вариант 6.
+# ЛР 1, вариант 6.
 
-# Запуск:
 #     python3 Lab1/main.py
-#     python3 Lab1/main.py --n 1000000 --x 1
 
 import argparse
 import math
