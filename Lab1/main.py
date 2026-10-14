@@ -16,34 +16,31 @@ from series import logarithm_series
 REPEATS = 5
 TARGET_SECONDS = 15.0
 
-
+# Пункт 3. Проверка выполняется до начала измерений.
 def test_algorithm() -> None:
-    # Пункт 3. Проверка выполняется до начала измерений.
     tests = ((0.0, 10), (0.5, 100), (1.0, 10_000), (-0.5, 100))
     for x, n in tests:
         actual = logarithm_series(x, n)
         expected = math.log1p(x)
         tolerance = 2e-4 if x == 1.0 else 1e-7
         assert math.isclose(actual, expected, rel_tol=tolerance, abs_tol=tolerance)
-    print("3. Проверка алгоритма: пройдена")
 
-
+# Пункт 5. Подбор N для одного вызова длительностью около 15 секунд.
 def find_n(x: float) -> int:
-    """Пункт 5. Подбор N для одного вызова длительностью около 15 секунд."""
     probe_n = 100_000
     start = time.perf_counter_ns()
     logarithm_series(x, probe_n)
     probe_time = (time.perf_counter_ns() - start) / 1_000_000_000
     n = max(1, round(probe_n * TARGET_SECONDS / probe_time))
-    print(f"5. Подобрано N = {n} (целевая длительность одного вызова: около 15 с)")
+    print(f"Подобрано N = {n} (целевая длительность одного вызова: около 15 с)")
     return n
 
 
+# Пункты 4 и 6. Прогрев и пять независимых измерений.
 def measure(
     function: Callable[[], float],
     timer: Callable[[], int],
 ) -> list[float]:
-    """Пункты 4 и 6. Прогрев и пять независимых измерений."""
     function()
     results = []
     for _ in range(REPEATS):
@@ -53,8 +50,8 @@ def measure(
     return results
 
 
+# Пункт 7. Вывод статистики серии измерений.
 def print_statistics(name: str, values: list[float]) -> None:
-    """Пункт 7. Вывод статистики серии измерений."""
     minimum = min(values)
     median = statistics.median(values)
     maximum = max(values)
@@ -86,7 +83,6 @@ def main() -> None:
     if args.n is not None and args.n < 1:
         parser.error("N должно быть положительным")
 
-    print("1-2. Алгоритм: вычисление ln(1+x) по степенному ряду")
     test_algorithm()
     n = args.n if args.n is not None else find_n(args.x)
     function = lambda: logarithm_series(args.x, n)
