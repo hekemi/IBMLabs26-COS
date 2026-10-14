@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import compute_kernel
 import json
 import math
 import os
@@ -60,7 +59,7 @@ def python_simpson(n: int) -> float:
 
 
 def check_algorithm() -> None:
-    from compute_kernel import simpson_2d
+    from compute_kernel import simpson_2d # type: ignore
 
     for n in (2, 4, 10, 50):
         expected = python_simpson(n)
@@ -84,11 +83,13 @@ def build(extension_dir: Path, optimization: str) -> None:
         cwd=extension_dir,
         env=environment,
         check=True,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
 
 
 def calibrate_n(target_seconds: float, probe_n: int) -> int:
-    from compute_kernel import simpson_2d
+    from compute_kernel import simpson_2d  # type: ignore
 
     start = time.perf_counter()
     simpson_2d(probe_n)
