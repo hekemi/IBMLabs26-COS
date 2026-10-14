@@ -14,7 +14,7 @@ from series import logarithm_series
 
 
 REPEATS = 5
-TARGET_SECONDS = 15.0
+TARGET_SECONDS = 3.0
 
 # Пункт 3. Проверка выполняется до начала измерений.
 def test_algorithm() -> None:
@@ -26,13 +26,13 @@ def test_algorithm() -> None:
         assert math.isclose(actual, expected, rel_tol=tolerance, abs_tol=tolerance)
 
 # Пункт 5. Подбор N для одного вызова длительностью около 15 секунд.
-def find_n(x: float) -> int:
+def find_n(x: float, target_seconds: float) -> int:
     probe_n = 100_000
     start = time.perf_counter_ns()
     logarithm_series(x, probe_n)
     probe_time = (time.perf_counter_ns() - start) / 1_000_000_000
-    n = max(1, round(probe_n * TARGET_SECONDS / probe_time))
-    print(f"Подобрано N = {n} (целевая длительность одного вызова: около 15 с)")
+    n = max(1, round(probe_n * target_seconds / probe_time))
+    print(f"Подобрано N = {n} (целевая длительность одного вызова: около {target_seconds} с)")
     return n
 
 
@@ -40,10 +40,11 @@ def find_n(x: float) -> int:
 def measure(
     function: Callable[[], float],
     timer: Callable[[], int],
+    repeats: int,
 ) -> list[float]:
     function()
     results = []
-    for _ in range(REPEATS):
+    for _ in range(repeats):
         start = timer()
         function()
         results.append((timer() - start) / 1_000_000_000)
@@ -76,29 +77,42 @@ def main() -> None:
         type=int,
         help="N; если не задано, N подбирается для времени около 15 секунд",
     )
+    parser.add_argument(
+        "--repeats",
+        type=int,
+        default=REPEATS,
+        help=f"число повторных измерений (по умолчанию: {REPEATS})",
+    )
+    parser.add_argument(
+        "--target-seconds",
+        type=float,
+        default=TARGET_SECONDS,
+        help=f"целевая длительность одного вызова в секундах (по умолчанию: {TARGET_SECONDS})",
+    )
     args = parser.parse_args()
 
     if not -1 < args.x <= 1:
         parser.error("x должно удовлетворять условию -1 < x <= 1")
     if args.n is not None and args.n < 1:
         parser.error("N должно быть положительным")
+    if args.repeats < 1:
+        parser.error("число повторов должно быть положительным")
+    if args.target_seconds <= 0:
+        parser.error("целевая длительность должна быть положительной")
 
     test_algorithm()
-    n = args.n if args.n is not None else find_n(args.x)
+    n = args.n if args.n is not None else find_n(args.x, args.target_seconds)
     function = lambda: logarithm_series(args.x, n)
-    print(f"\nПараметры эксперимента: x = {args.x}, N = {n}, повторов = {REPEATS}")
+    print(
+        f"\nПараметры эксперимента: x = {args.x}, N = {n}, "
+        f"повторов = {args.repeats}, целевое время = {args.target_seconds} с"
+    )
 
-    wall = measure(function, time.perf_counter_ns)
-    print_statistics("4, 6, 7. time.perf_counter_ns() (прошедшее время)", wall)
+    wall = measure(function, time.perf_counter_ns, args.repeats)
+    print_statistics("time.perf_counter_ns() (прошедшее время)", wall)
 
-    cpu = measure(function, time.process_time_ns)
-    print_statistics("4, 6, 7. time.process_time_ns() (процессорное время)", cpu)
-
-    print("\n8. Обоснование погрешности:")
-    print("   измеряемый интервал около 15 с, а разрешение таймера — наносекунды.")
-    print("   Выполнены прогрев и 5 повторов; оценка берётся по разбросу результатов.")
-    print("9. Процессорное время обычно немного меньше прошедшего: оно не включает")
-    print("   ожидание планировщика и время, когда процессор занят другими задачами.")
+    cpu = measure(function, time.process_time_ns, args.repeats)
+    print_statistics("time.process_time_ns() (процессорное время)", cpu)
 
 
 if __name__ == "__main__":
