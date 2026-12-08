@@ -1,0 +1,4 @@
+Cython
+setuptools
+matplotlib
+pyusb
