@@ -1,4 +1,4 @@
-"""Focused tests for the three matrix inversion implementations."""
+"""Точечные тесты трёх реализаций обращения матрицы."""
 from __future__ import annotations
 
 import importlib.util

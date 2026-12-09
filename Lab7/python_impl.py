@@ -1,4 +1,4 @@
-"""Matrix inversion series using regular NumPy matrix operations."""
+"""Обращение матрицы рядом с помощью стандартных операций NumPy."""
 from __future__ import annotations
 
 import numpy as np
@@ -7,11 +7,11 @@ from common import prepare_matrix
 
 
 def invert_series(matrix: np.ndarray, iterations: int) -> np.ndarray:
-    """Approximate the inverse with (I + R + ... + R**(M-1)) @ B."""
+    """Приближённо обращает матрицу по формуле (I + R + ... + R**(M-1)) @ B."""
     values, base, identity = prepare_matrix(matrix, iterations)
 
-    # NumPy performs ordinary high-level matrix operations here; this
-    # implementation contains no hand-written SIMD code.
+    # Здесь используются стандартные высокоуровневые операции NumPy;
+    # собственный SIMD-код в этой реализации не написан.
     residual = identity - base @ values
     power = identity.copy()
     series_sum = identity.copy()

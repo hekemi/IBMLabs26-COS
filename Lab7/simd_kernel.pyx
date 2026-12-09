@@ -1,6 +1,6 @@
 # cython: boundscheck=False, wraparound=False, cdivision=True
 
-"""Cython wrapper for an SSE implementation of single-precision GEMM."""
+"""Обёртка Cython для реализации GEMM одинарной точности с использованием SSE."""
 
 import numpy as np
 cimport numpy as cnp
@@ -11,7 +11,7 @@ cdef extern from *:
     #include <stddef.h>
     #include <xmmintrin.h>
 
-    /* Multiply row-major square matrices, vectorizing four output columns. */
+    /* Перемножает квадратные матрицы в строчном порядке, векторизуя четыре столбца результата. */
     static int simd_matmul(const float *a, const float *b, float *out, int n) {
         int i, j, k;
         for (i = 0; i < n; ++i) {
@@ -60,7 +60,7 @@ cdef cnp.ndarray[cnp.float32_t, ndim=2, mode="c"] _matmul(
 
 
 def invert_series(matrix, iterations):
-    """Approximate the inverse with the series, using explicit SSE SIMD."""
+    """Приближённо обращает матрицу рядом с явной SIMD-векторизацией SSE."""
     cdef cnp.ndarray[cnp.float32_t, ndim=2, mode="c"] values
     cdef cnp.ndarray[cnp.float32_t, ndim=2, mode="c"] base
     cdef cnp.ndarray[cnp.float32_t, ndim=2, mode="c"] identity
@@ -69,8 +69,8 @@ def invert_series(matrix, iterations):
     cdef cnp.ndarray[cnp.float32_t, ndim=2, mode="c"] series_sum
     cdef int index
 
-    # Import locally so this extension uses the exact same validation and
-    # scaling rule as the Python and BLAS implementations.
+    # Локальный импорт обеспечивает те же проверки и масштабирование,
+    # что и в реализациях на Python и BLAS.
     from common import prepare_matrix
 
     values, base, identity = prepare_matrix(matrix, iterations)

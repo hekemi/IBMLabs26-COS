@@ -1,4 +1,4 @@
-"""Run and benchmark the three matrix inversion implementations."""
+"""Запускает и сравнивает три варианта обращения матрицы."""
 from __future__ import annotations
 
 import argparse
@@ -20,16 +20,16 @@ IMPLEMENTATIONS = {
 
 
 def generate_matrix(size: int, seed: int) -> np.ndarray:
-    """Create a deterministic, diagonally dominant float32 test matrix."""
+    """Создаёт воспроизводимую диагонально доминирующую тестовую матрицу float32."""
     generator = np.random.default_rng(seed)
     matrix = generator.uniform(-0.01, 0.01, (size, size)).astype(np.float32)
-    # Diagonal dominance keeps the input nonsingular and the series bounded.
+    # Диагональное преобладание обеспечивает невырожденность матрицы и ограниченность ряда.
     matrix[np.diag_indices(size)] += np.float32(1.0)
     return matrix
 
 
 def load_implementation(name: str) -> Callable:
-    """Import the selected module and return its inversion function."""
+    """Импортирует выбранный модуль и возвращает функцию обращения матрицы."""
     module_name, _ = IMPLEMENTATIONS[name]
     module = importlib.import_module(module_name)
     return module.invert_series

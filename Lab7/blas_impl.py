@@ -1,4 +1,4 @@
-"""Matrix inversion series using SciPy's optimized single-precision BLAS."""
+"""Обращение матрицы рядом с помощью оптимизированной BLAS одинарной точности из SciPy."""
 from __future__ import annotations
 
 import numpy as np
@@ -8,10 +8,10 @@ from common import prepare_matrix
 
 
 def invert_series(matrix: np.ndarray, iterations: int) -> np.ndarray:
-    """Approximate the inverse using BLAS SGEMM for every matrix product."""
+    """Приближённо обращает матрицу, используя BLAS SGEMM для каждого умножения."""
     values, base, identity = prepare_matrix(matrix, iterations)
-    # SGEMM expects Fortran-friendly arrays; doing the conversion once avoids
-    # repeatedly converting operands inside the series loop.
+    # SGEMM эффективнее работает с массивами в порядке Fortran; однократное
+    # преобразование избавляет от повторной конвертации операндов в цикле ряда.
     multiply = get_blas_funcs("gemm", (values,))
     values_f = np.asfortranarray(values)
     base_f = np.asfortranarray(base)

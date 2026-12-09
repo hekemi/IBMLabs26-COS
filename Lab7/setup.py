@@ -1,4 +1,4 @@
-"""Build the Cython extension containing the explicit SSE2 matrix kernel."""
+"""Сборка расширения Cython с SIMD-ядром матричного умножения на SSE2."""
 import platform
 import sys
 
@@ -8,7 +8,8 @@ from setuptools import Extension, setup
 
 
 if sys.platform == "win32":
-    # SSE2 is the x64 baseline. The switch is needed only for 32-bit MSVC.
+    # SSE2 входит в базовый набор инструкций x64. Параметр нужен только
+    # для 32-разрядной версии MSVC.
     compile_args = ["/O2"]
     if platform.architecture()[0] == "32bit":
         compile_args.append("/arch:SSE2")

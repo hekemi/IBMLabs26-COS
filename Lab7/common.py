@@ -1,4 +1,4 @@
-"""Shared input validation and initialization for matrix inversion methods."""
+"""Общая проверка входных данных и подготовка для методов обращения матрицы."""
 from __future__ import annotations
 
 import numpy as np
@@ -7,9 +7,9 @@ import numpy as np
 def prepare_matrix(
     matrix: np.ndarray, iterations: int
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Validate a matrix and build B and the identity matrix for the series."""
-    # The assignment specifies float matrix elements; contiguous float32 data
-    # also lets all three implementations use the same numerical precision.
+    """Проверяет матрицу и строит B и единичную матрицу для ряда."""
+    # По условию элементы матрицы должны быть вещественными; непрерывный массив
+    # float32 позволяет всем трём реализациям использовать одинаковую точность.
     values = np.asarray(matrix, dtype=np.float32)
     if (
         values.ndim != 2
@@ -33,8 +33,9 @@ def prepare_matrix(
             "Матрица должна содержать только конечные числа."
         )
 
-    # A1 is the maximum absolute column sum; A-infinity is the maximum
-    # absolute row sum. Float64 accumulation avoids overflow in the norms.
+    # A1 — наибольшая сумма модулей элементов столбца, A-бесконечность —
+    # наибольшая сумма модулей элементов строки. Суммирование в float64
+    # снижает риск переполнения при вычислении норм.
     column_norm = np.abs(values).sum(axis=0, dtype=np.float64).max()
     row_norm = np.abs(values).sum(axis=1, dtype=np.float64).max()
     scale = column_norm * row_norm
