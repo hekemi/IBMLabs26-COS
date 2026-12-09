@@ -2,3 +2,4 @@ numpy
 scipy
 Cython
 setuptools
+matplotlib

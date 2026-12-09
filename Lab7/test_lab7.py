@@ -5,14 +5,19 @@ import importlib.util
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
+import matplotlib
 import numpy as np
+
+matplotlib.use("Agg")
 
 LAB_DIRECTORY = Path(__file__).resolve().parent
 sys.path.insert(0, str(LAB_DIRECTORY))
 
 from blas_impl import invert_series as invert_blas  # noqa: E402
 from common import prepare_matrix  # noqa: E402
+from main import save_plot  # noqa: E402
 from python_impl import invert_series as invert_python  # noqa: E402
 
 
@@ -22,6 +27,22 @@ if SIMD_AVAILABLE:
 
 
 class MatrixSeriesTests(unittest.TestCase):
+    def test_saves_timing_plot(self):
+        with TemporaryDirectory() as directory:
+            plot_path = Path(directory) / "nested" / "results.png"
+            save_plot(
+                [
+                    ("python", "NumPy", 0.25),
+                    ("blas", "SciPy BLAS", 0.1),
+                ],
+                16,
+                3,
+                plot_path,
+            )
+
+            self.assertTrue(plot_path.is_file())
+            self.assertGreater(plot_path.stat().st_size, 0)
+
     def test_variants_match_direct_series_for_small_matrix(self):
         matrix = np.array([[4.0, 1.0], [2.0, 3.0]], dtype=np.float32)
         iterations = 5

@@ -5,8 +5,13 @@ import argparse
 import importlib
 import time
 from collections.abc import Callable
+from pathlib import Path
 
+import matplotlib
 import numpy as np
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 
 IMPLEMENTATIONS = {
@@ -17,6 +22,38 @@ IMPLEMENTATIONS = {
     "cython": ("simd_kernel", "Cython с SSE SIMD"),
     "blas": ("blas_impl", "SciPy BLAS SGEMM"),
 }
+
+
+def save_plot(
+    results: list[tuple[str, str, float]], size: int, iterations: int, path: Path
+) -> None:
+    """Сохраняет график времени выполнения выбранных реализаций."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    figure, axis = plt.subplots(figsize=(9, 5))
+    labels = [description for _, description, _ in results]
+    elapsed_times = [elapsed for _, _, elapsed in results]
+    bars = axis.bar(labels, elapsed_times)
+
+    axis.set_ylabel("Время выполнения, с")
+    axis.set_title(
+        f"Сравнение времени обращения матрицы (N={size}, M={iterations})"
+    )
+    axis.grid(axis="y", linestyle="--", alpha=0.4)
+    axis.set_axisbelow(True)
+    axis.tick_params(axis="x", labelrotation=15)
+    for bar, elapsed in zip(bars, elapsed_times):
+        axis.annotate(
+            f"{elapsed:.6f}",
+            (bar.get_x() + bar.get_width() / 2, bar.get_height()),
+            ha="center",
+            va="bottom",
+            xytext=(0, 3),
+            textcoords="offset points",
+        )
+
+    figure.tight_layout()
+    figure.savefig(path, dpi=160)
+    plt.close(figure)
 
 
 def generate_matrix(size: int, seed: int) -> np.ndarray:
@@ -60,6 +97,12 @@ def main() -> int:
         default=7,
         help="начальное значение ГПСЧ",
     )
+    parser.add_argument(
+        "--plot",
+        type=Path,
+        default=Path(__file__).resolve().with_name("results.png"),
+        help="путь для PNG-графика времени (по умолчанию: results.png рядом с main.py)",
+    )
     args = parser.parse_args()
 
     if args.size < 1 or args.iterations < 1:
@@ -71,6 +114,7 @@ def main() -> int:
         if args.method == "all"
         else {args.method: IMPLEMENTATIONS[args.method]}
     )
+    results: list[tuple[str, str, float]] = []
 
     for name, (_, description) in selected.items():
         try:
@@ -86,11 +130,14 @@ def main() -> int:
         started = time.perf_counter()
         result = invert_series(matrix, args.iterations)
         elapsed = time.perf_counter() - started
+        results.append((name, description, elapsed))
         print(
             f"{description}: N={args.size}, M={args.iterations}, "
             f"время={elapsed:.6f} с, результат={result.shape}"
         )
 
+    save_plot(results, args.size, args.iterations, args.plot)
+    print(f"График: {args.plot}")
     return 0
 
 
